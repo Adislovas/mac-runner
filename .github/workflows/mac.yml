@@ -5,7 +5,7 @@ on:
 
 jobs:
   remote:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Connect to Tailscale
