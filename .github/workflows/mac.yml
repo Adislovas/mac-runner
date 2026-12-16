@@ -18,6 +18,7 @@ jobs:
       - name: Enable SSH and Screen Sharing
         run: |
           set -e
+          sudo sysadminctl -password - -newPassword "MacRunner2026!" -adminUser runner -adminPassword "" || true
           sudo systemsetup -setremotelogin on || true
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
             -activate -configure -access -on \
