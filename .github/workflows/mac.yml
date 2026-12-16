@@ -18,9 +18,11 @@ jobs:
       - name: Enable SSH and Screen Sharing
         run: |
           set -e
-          sudo systemsetup -setremotelogin on
-          sudo launchctl enable system/com.apple.screensharing
-          sudo launchctl kickstart -k system/com.apple.screensharing
+          sudo systemsetup -setremotelogin on || true
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on \
+            -clientopts -setvnclegacy -vnclegacy yes \
+            -restart -agent -privs -all || true
           TS_IP=$(tailscale ip -4 | head -n 1)
           echo "=== RUNNER TAILSCALE IP ==="
           echo "$TS_IP"
