@@ -10,23 +10,21 @@ jobs:
 
     steps:
       - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@v3
         with:
+          oauth-client-id: ""
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
-          hostname: github-mac-26
+          tags: ""
 
       - name: Enable SSH and Screen Sharing
         run: |
           set -e
-          sudo sysadminctl -password - -newPassword "MacRunner2026!" -adminUser runner -adminPassword "" || true
-          sudo systemsetup -setremotelogin on || true
+          sudo dscl . -passwd /Users/runner 'MacRunner2026!'
+          sudo systemsetup -setremotelogin on
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on \
-            -clientopts -setvnclegacy -vnclegacy yes \
-            -restart -agent -privs -all || true
-          TS_IP=$(tailscale ip -4 | head -n 1)
+            -activate -configure -access -on -users runner -privs -all -restart -agent
           echo "=== RUNNER TAILSCALE IP ==="
-          echo "$TS_IP"
+          tailscale ip -4
           echo "==========================="
 
       - name: Hold Session Open
