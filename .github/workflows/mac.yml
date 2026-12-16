@@ -1,24 +1,28 @@
-name: macOS Build
+name: macOS Remote Session
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
-  build:
-    runs-on: macos-latest
+  remote:
+    runs-on: macos-15
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
 
-      - name: Check macOS & Xcode environment
+      - name: Enable SSH and Screen Sharing
         run: |
-          sw_vers
-          uname -m
-          xcodebuild -version
+          sudo dscl . -passwd /Users/runner "MacRunner2026!"
+          sudo systemsetup -setremotelogin on
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "MacRunner2026!" -restart -agent -privs -all
+          sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist
+          echo "=== RUNNER TAILSCALE IP ==="
+          tailscale ip -4
 
-      - name: Run your commands
+      - name: Hold Session Open
         run: |
-          echo "macOS runner is up!"
+          echo "Session ready. Cancel the workflow in GitHub when finished."
+          sleep 21000
