@@ -5,24 +5,26 @@ on:
 
 jobs:
   remote:
-    runs-on: macos-latest
+    runs-on: macos-26
+    timeout-minutes: 360
 
     steps:
       - name: Connect to Tailscale
         uses: tailscale/github-action@v4
         with:
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          hostname: github-mac-26
 
       - name: Enable SSH and Screen Sharing
         run: |
-          sudo dscl . -passwd /Users/runner "MacRunner2026!"
+          set -e
           sudo systemsetup -setremotelogin on
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "MacRunner2026!" -restart -agent -privs -all
-          sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist
+          sudo launchctl enable system/com.apple.screensharing
+          sudo launchctl kickstart -k system/com.apple.screensharing
+          TS_IP=$(tailscale ip -4 | head -n 1)
           echo "=== RUNNER TAILSCALE IP ==="
-          tailscale ip -4
+          echo "$TS_IP"
+          echo "==========================="
 
       - name: Hold Session Open
-        run: |
-          echo "Session ready. Cancel the workflow in GitHub when finished."
-          sleep 21000
+        run: sleep 21000
