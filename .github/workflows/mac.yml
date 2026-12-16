@@ -1,0 +1,24 @@
+name: macOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check macOS & Xcode environment
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+
+      - name: Run your commands
+        run: |
+          echo "macOS runner is up!"
