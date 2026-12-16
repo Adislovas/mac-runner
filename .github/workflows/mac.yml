@@ -19,10 +19,10 @@ jobs:
       - name: Enable SSH and Screen Sharing
         run: |
           set -e
-          sudo dscl . -passwd /Users/runner 'MacRunner2026!'
+          sudo sysadminctl -addUser macadmin -fullName "Mac Admin" -password 'MacRunner2026!' -admin
           sudo systemsetup -setremotelogin on
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on -users runner -privs -all -restart -agent
+            -activate -configure -access -on -users macadmin -privs -all -restart -agent
           echo "=== RUNNER TAILSCALE IP ==="
           tailscale ip -4
           echo "==========================="
